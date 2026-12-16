@@ -7,10 +7,13 @@ from drf_spectacular.utils import extend_schema
 from .serializers import MartyrListSerializer, MartyrResponseSerializer
 from .models import Martyr, MarriageStatus
 from .paginations import MartyrPagination
-from utils.response_schema import ErrorResponseSerializer
-from django.db.models import Q
+from utils.response_schema import ErrorResponseSerializer, api_key_parameter
+from django.db.models import Q, F, Value
 from .schema import martyr_list_parameters
-from utils.response_schema import api_key_parameter
+from utils.services import normalize_martyr_search
+from django.db.models.functions import Concat
+
+
 
 
 class MartyrView(APIView):
@@ -59,8 +62,14 @@ class MartyrListView(APIView):
                 married = None    
         martyrs = Martyr.objects.filter(is_published=True)
         if name:
-            martyrs = martyrs.filter(Q(first_name__icontains=name) | Q(last_name__icontains=name))
-            
+            name = normalize_martyr_search(name)
+            martyrs = martyrs.annotate(
+                full_name=Concat(F('first_name'), Value(' '), F('last_name'))
+            )
+            for word in name:
+                print(word, flush=True)
+                martyrs = martyrs.filter(full_name__icontains=word)
+
         if married is not None:
             if married:
                 martyrs = martyrs.filter(marriage_status=MarriageStatus.MARRIED)

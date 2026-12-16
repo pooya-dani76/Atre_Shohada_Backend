@@ -13,8 +13,8 @@ RUN mkdir -p /app
 
 WORKDIR /app
 
-COPY req.txt req.txt
-RUN pip install --no-cache-dir -r req.txt
+COPY requirements.txt requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 

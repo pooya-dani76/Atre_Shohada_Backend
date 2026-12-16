@@ -2,6 +2,20 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 import tempfile
 from bs4 import BeautifulSoup
+import re
+
+SEARCH_PREFIXES = {
+    "شهید",
+    "حاج",
+    "حاجی",
+    "کربلایی",
+    "سردار",
+    "دکتر",
+    "مهندس",
+    "استاد",
+    "سید",
+    "سیده",
+}
 
 
 def get_temp_image(name='test.png'):
@@ -19,3 +33,25 @@ def make_rtl(html):
         tag["dir"] = "rtl"
 
     return str(soup)
+
+
+
+def normalize_martyr_search(query: str) -> str:
+    if not query:
+        return ""
+
+    query = re.sub(r"\s+", " ", query.strip())
+
+    while True:
+        original = query
+
+        for prefix in SEARCH_PREFIXES:
+            pattern = rf"^{re.escape(prefix)}(?:\s+|[:：\-–—]\s*|$)"
+            query = re.sub(pattern, "", query, count=1)
+
+        query = query.strip()
+
+        if query == original:
+            break
+
+    return query.split()

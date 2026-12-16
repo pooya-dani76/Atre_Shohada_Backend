@@ -19,7 +19,7 @@ services:
         USER_ID: ${HOST_UID:-1000}
         GROUP_ID: ${HOST_GID:-1000}
 
-    image: atre_shohada_backend:1.0.0
+    image: atre_shohada_backend:6.1
     container_name: atre_shohada_backend
     command: sh -c "chown -R ${HOST_UID:-1000}:${HOST_GID:-1000} /media /app\
       && chmod -R 777 /media \

@@ -12,6 +12,7 @@ __pycache__/
 *.pyd
 
 extra.py
+backup.sql
 
 .coverage
 api-key.txt

@@ -6,3 +6,23 @@ class GallerySerializer(BaseSafeImageSerializer):
     class Meta:
         model = Gallery
         fields = ['martyr', 'description', 'image']
+        
+        
+
+from rest_framework import serializers
+
+from .models import GalleryMedia
+
+
+class GalleryMediaSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = GalleryMedia
+        fields = [
+            "id",
+            "title",
+            "description",
+            "file",
+        ]
+        read_only_fields = fields
+        

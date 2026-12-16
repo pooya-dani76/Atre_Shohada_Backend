@@ -1,0 +1,95 @@
+<details open style="margin:20px 0; border:1px solid var(--border-color); border-radius:8px;">
+
+    <summary style="padding:16px; cursor:pointer; font-weight:bold;">
+        {{ heading }} ({{ items.count }})
+    </summary>
+
+    <div style="padding:16px; display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px;">
+
+        {% for media in items %}
+        <div class="module" style="padding:12px; min-width:0;">
+
+            {% if has_delete_media_permission %}
+                <label style="display:flex; align-items:center; gap:8px; margin-bottom:12px; cursor:pointer;">
+                    <input
+                        type="checkbox"
+                        name="media_ids"
+                        value="{{ media.pk }}"
+                        class="main-gallery-media-checkbox"
+                        form="bulk-delete-main-gallery-form"
+                    >
+                    انتخاب برای حذف
+                </label>
+            {% endif %}
+
+            {% if media_kind == "image" %}
+                <a href="{{ media.file.url }}" target="_blank" rel="noopener noreferrer">
+                    <img
+                        src="{{ media.file.url }}"
+                        alt="{{ media.title|default:'تصویر نگارخانه' }}"
+                        loading="lazy"
+                        style="width:100%; aspect-ratio:4/3; object-fit:cover;"
+                    >
+                </a>
+            {% elif media_kind == "video" %}
+                <video controls preload="metadata" style="width:100%;">
+                    <source src="{{ media.file.url }}">
+                </video>
+            {% else %}
+                <audio controls preload="metadata" style="width:100%;">
+                    <source src="{{ media.file.url }}">
+                </audio>
+            {% endif %}
+
+            <strong style="display:block; margin:10px 0; overflow-wrap:anywhere;">
+                {{ media.title|default:media.file.name }}
+            </strong>
+
+            {% if media.description %}
+                <p>{{ media.description }}</p>
+            {% endif %}
+
+            <p>
+                ترتیب: {{ media.order }}
+                <br>
+                وضعیت:
+                {% if media.is_published %}
+                    منتشر شده
+                {% else %}
+                    منتشر نشده
+                {% endif %}
+            </p>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+
+                {% if has_change_media_permission %}
+                    <a
+                        class="button"
+                        href="{% url 'admin:gallery_main_media_edit' media.pk %}"
+                    >
+                        ویرایش
+                    </a>
+                {% endif %}
+
+                {% if has_delete_media_permission %}
+                    <form
+                        method="post"
+                        action="{% url 'admin:gallery_main_media_delete' media.pk %}"
+                        onsubmit="return confirm('از حذف این رسانه مطمئن هستید؟');"
+                    >
+                        {% csrf_token %}
+                        <button type="submit" class="deletelink">
+                            حذف
+                        </button>
+                    </form>
+                {% endif %}
+
+            </div>
+        </div>
+
+        {% empty %}
+            <p>هنوز رسانه‌ای در این بخش ثبت نشده است.</p>
+        {% endfor %}
+
+    </div>
+</details>

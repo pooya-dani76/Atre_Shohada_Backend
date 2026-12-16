@@ -1,0 +1,174 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content_title %}{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+
+    <style>
+        .media-edit-container {
+            max-width: 760px;
+            margin: 24px auto;
+        }
+
+        .media-edit-card {
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--body-bg);
+        }
+
+        .media-preview {
+            margin-bottom: 24px;
+        }
+
+        .media-preview img,
+        .media-preview video {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            max-height: 350px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: var(--darkened-bg);
+        }
+
+        .media-preview audio {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .media-edit-form .form-row {
+            margin-bottom: 20px;
+        }
+
+        .media-edit-form label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .media-edit-form input[type="text"],
+        .media-edit-form input[type="number"],
+        .media-edit-form textarea {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .media-edit-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+    </style>
+{% endblock %}
+
+
+{% block content %}
+<div id="content-main">
+
+    <div class="media-edit-container">
+
+        <h1>{{ title }}</h1>
+
+        <div class="media-edit-card">
+
+            <div class="media-preview">
+
+                {% if media.media_type == "image" %}
+
+                    <a
+                        href="{{ media.file.url }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <img
+                            src="{{ media.file.url }}"
+                            alt="{{ media.title|default:'تصویر نگارخانه' }}"
+                        >
+                    </a>
+
+                {% elif media.media_type == "video" %}
+
+                    <video controls preload="metadata">
+                        <source src="{{ media.file.url }}">
+                        مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+                    </video>
+
+                {% elif media.media_type == "audio" %}
+
+                    <audio controls preload="metadata">
+                        <source src="{{ media.file.url }}">
+                        مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
+                    </audio>
+
+                {% endif %}
+
+            </div>
+
+            <p>
+                <strong>نوع رسانه:</strong>
+                {{ media.get_media_type_display }}
+            </p>
+
+            <p>
+                <strong>نام فایل:</strong>
+                {{ media.file.name }}
+            </p>
+
+            <form method="post" class="media-edit-form">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <div class="form-row">
+                    {{ form.title.errors }}
+                    {{ form.title.label_tag }}
+                    {{ form.title }}
+                </div>
+
+                <div class="form-row">
+                    {{ form.description.errors }}
+                    {{ form.description.label_tag }}
+                    {{ form.description }}
+                </div>
+
+                <div class="form-row">
+                    {{ form.order.errors }}
+                    {{ form.order.label_tag }}
+                    {{ form.order }}
+                </div>
+
+                <div class="form-row">
+                    {{ form.is_published.errors }}
+                    {{ form.is_published }}
+                    {{ form.is_published.label_tag }}
+                </div>
+
+                <div class="media-edit-actions">
+
+                    <input
+                        type="submit"
+                        class="default"
+                        value="ذخیره تغییرات"
+                    >
+
+                    <a href="{{ back_url }}" class="button">
+                        انصراف و بازگشت
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

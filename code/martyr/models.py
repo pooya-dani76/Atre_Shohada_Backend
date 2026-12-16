@@ -19,6 +19,8 @@ class DispatchType(models.TextChoices):
     MARZBAN = 'marzban', 'مرزبان'
     ROUHANI = 'rouhani', 'روحانی'
     ARTESHI = 'arteshi', 'ارتشی'
+    FADAIAN = 'fadaian', 'فدائیان اسلام'
+    MISSION = 'mission', 'ماموریتی'
     
 class GraduationLevel(models.TextChoices):
     BELOW_DIPLOMA = 'below_diploma', 'زیر دیپلم'
@@ -38,7 +40,7 @@ class MartyrCategory(models.TextChoices):
     SECYRITY = 'security', 'شهید امنیت'
     AUTHORITY = 'authority', 'شهید اقتدار'
     
-     
+    
 
 
 class Martyr(WebPImageModel, Publishable, TimeStamped):

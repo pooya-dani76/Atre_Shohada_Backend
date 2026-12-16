@@ -1,0 +1,143 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div id="content-main" style="max-width:1100px; margin:24px auto;">
+
+    <h1>{{ title }}</h1>
+
+    <p>مدیریت رسانه‌های عمومی سایت؛ مستقل از نگارخانه شهدا.</p>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin:20px 0;">
+        <div class="module" style="padding:16px; flex:1;">
+            کل رسانه‌ها: <strong>{{ media_count }}</strong>
+        </div>
+        <div class="module" style="padding:16px; flex:1;">
+            تصاویر: <strong>{{ image_count }}</strong>
+        </div>
+        <div class="module" style="padding:16px; flex:1;">
+            ویدیوها: <strong>{{ video_count }}</strong>
+        </div>
+        <div class="module" style="padding:16px; flex:1;">
+            صوت‌ها: <strong>{{ audio_count }}</strong>
+        </div>
+    </div>
+
+    {% if has_add_media_permission %}
+    <div class="module" style="padding:20px; margin-bottom:24px;">
+        <h2>بارگذاری رسانه جدید</h2>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="form-row">
+                {{ form.media_type.errors }}
+                {{ form.media_type.label_tag }}
+                {{ form.media_type }}
+            </div>
+
+            <div class="form-row">
+                {{ form.files.errors }}
+                {{ form.files.label_tag }}
+                {{ form.files }}
+                <p class="help">امکان انتخاب چند فایل به‌صورت هم‌زمان وجود دارد.</p>
+            </div>
+
+            <div class="submit-row">
+                <input type="submit" class="default" value="بارگذاری فایل‌ها">
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    {% if has_delete_media_permission %}
+    <div class="module" style="padding:16px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input
+                type="checkbox"
+                id="select-all-main-gallery-media"
+            >
+            انتخاب همه رسانه‌ها
+        </label>
+
+        <form
+            id="bulk-delete-main-gallery-form"
+            method="post"
+            action="{% url 'admin:gallery_main_manage' %}"
+            onsubmit="return confirm('آیا از حذف تمام رسانه‌های انتخاب‌شده مطمئن هستید؟');"
+        >
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="action"
+                value="bulk_delete"
+            >
+
+            <button
+                type="submit"
+                class="deletelink"
+                style="border:0; cursor:pointer;"
+            >
+                حذف فایل‌های انتخاب‌شده
+            </button>
+        </form>
+
+    </div>
+    {% endif %}
+
+    {% include "admin/gallery/main_gallery/_media_section.html" with heading="تصاویر" items=images media_kind="image" %}
+    {% include "admin/gallery/main_gallery/_media_section.html" with heading="ویدیوها" items=videos media_kind="video" %}
+    {% include "admin/gallery/main_gallery/_media_section.html" with heading="فایل‌های صوتی" items=audios media_kind="audio" %}
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const selectAll = document.getElementById(
+            "select-all-main-gallery-media"
+        );
+
+        const checkboxes = document.querySelectorAll(
+            ".main-gallery-media-checkbox"
+        );
+
+        if (!selectAll) {
+            return;
+        }
+
+        selectAll.addEventListener("change", function () {
+            checkboxes.forEach(function (checkbox) {
+                checkbox.checked = selectAll.checked;
+            });
+        });
+
+        checkboxes.forEach(function (checkbox) {
+            checkbox.addEventListener("change", function () {
+                selectAll.checked = Array.from(checkboxes).every(
+                    item => item.checked
+                );
+            });
+        });
+
+        const bulkForm = document.getElementById(
+            "bulk-delete-main-gallery-form"
+        );
+
+        if (bulkForm) {
+            bulkForm.addEventListener("submit", function (event) {
+                const selectedCount = Array.from(checkboxes).filter(
+                    checkbox => checkbox.checked
+                ).length;
+
+                if (selectedCount === 0) {
+                    event.preventDefault();
+                    alert("لطفاً حداقل یک فایل را برای حذف انتخاب کنید.");
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

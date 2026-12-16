@@ -56,5 +56,5 @@ class BlogSearchView(APIView):
             blogs = blogs.filter(Q(title__icontains=search) | Q(summary__icontains=search) | Q(content__icontains=search))
         paginator = BlogPagination()
         paginated_blogs = paginator.paginate_queryset(blogs, request)
-        serializer = BlogListSerializer(paginated_blogs, many=True)
+        serializer = BlogListSerializer(paginated_blogs, many=True, context={'request': request})
         return paginator.get_paginated_response(serializer.data)

@@ -32,7 +32,7 @@ class Slider(WebPImageModel, Publishable, TimeStamped):
     
     
     def save(self, *args, **kwargs):
-        if self.published:
+        if self.is_published:
             setting = SliderSetting.objects.first()
 
             max_active = (
@@ -43,7 +43,7 @@ class Slider(WebPImageModel, Publishable, TimeStamped):
 
             active_count = (
                 Slider.objects
-                .filter(published=True)
+                .filter(is_published=True)
                 .exclude(pk=self.pk)
                 .count()
             )

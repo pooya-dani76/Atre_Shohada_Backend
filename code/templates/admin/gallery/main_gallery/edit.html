@@ -1,0 +1,72 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div id="content-main" style="max-width:760px; margin:24px auto;">
+
+    <h1>{{ title }}</h1>
+
+    <div class="module" style="padding:24px;">
+
+        {% if media.media_type == "image" %}
+            <img
+                src="{{ media.file.url }}"
+                alt="{{ media.title|default:'تصویر' }}"
+                style="display:block; max-width:100%; max-height:350px; margin-bottom:20px;"
+            >
+        {% elif media.media_type == "video" %}
+            <video controls preload="metadata" style="max-width:100%; margin-bottom:20px;">
+                <source src="{{ media.file.url }}">
+            </video>
+        {% else %}
+            <audio controls preload="metadata" style="width:100%; margin-bottom:20px;">
+                <source src="{{ media.file.url }}">
+            </audio>
+        {% endif %}
+
+        <p>
+            نوع رسانه: {{ media.get_media_type_display }}
+        </p>
+
+        <p>
+            فایل: {{ media.file.name }}
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="form-row">
+                {{ form.title.errors }}
+                {{ form.title.label_tag }}
+                {{ form.title }}
+            </div>
+
+            <div class="form-row">
+                {{ form.description.errors }}
+                {{ form.description.label_tag }}
+                {{ form.description }}
+            </div>
+
+            <div class="form-row">
+                {{ form.order.errors }}
+                {{ form.order.label_tag }}
+                {{ form.order }}
+            </div>
+
+            <div class="form-row">
+                {{ form.is_published.errors }}
+                {{ form.is_published }}
+                {{ form.is_published.label_tag }}
+            </div>
+
+            <div class="submit-row">
+                <input type="submit" class="default" value="ذخیره تغییرات">
+                <a href="{{ back_url }}" class="button">بازگشت</a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
