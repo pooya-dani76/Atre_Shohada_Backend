@@ -80,6 +80,8 @@ class Martyr(WebPImageModel, Publishable, TimeStamped):
     testament = models.TextField(verbose_name="وصیت نامه", null=True, blank=True)
     biography = models.TextField(verbose_name="زندگینامه", null=True, blank=True)
     narrative = models.TextField(verbose_name="روایت نامه", null=True, blank=True)
+    
+    salavat_count = models.PositiveIntegerField(verbose_name="تعداد صلوات", default=0)
 
     def __str__(self):
         '''Return the name of the Martyr for display purposes.'''

@@ -1,6 +1,7 @@
 from .models import Martyr
 from utils.response_schema import BaseSafeImageSerializer, BaseResponseSerializer
 from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
 
 
 
@@ -9,7 +10,8 @@ class MartyrSerializer(BaseSafeImageSerializer):
     
     class Meta:
         model = Martyr
-        fields = ["first_name", "last_name", "birth_year", "cover_image", "identity_image", "martyrdom_location",  "testament", "biography", "narrative", "martyrdom_date"]
+        fields = ["first_name", "last_name", "birth_year", "cover_image", "identity_image", "martyrdom_location",
+                  "testament", "biography", "narrative", "martyrdom_date", "salavat_count"]
         read_only_fields = ['id', 'created_at', 'updated_at']
         
 
@@ -23,4 +25,23 @@ class MartyrListSerializer(BaseSafeImageSerializer):
         
         
 class MartyrResponseSerializer(BaseResponseSerializer):
-    data = MartyrSerializer()          
+    data = MartyrSerializer() 
+    
+
+class SalavatSubmitSerializer(serializers.Serializer):
+    count = serializers.IntegerField(
+        min_value=1,
+        max_value=10000,
+        error_messages={
+            "required": "تعداد صلوات الزامی است.",
+            "invalid": "تعداد صلوات باید عدد صحیح باشد.",
+            "min_value": "تعداد صلوات باید حداقل ۱ باشد.",
+            "max_value": "تعداد صلوات نمی‌تواند بیشتر از ۱۰۰۰۰ باشد.",
+        }
+    )
+
+
+class SalavatResponseSerializer(serializers.Serializer):
+    message = serializers.CharField()
+    total_count = serializers.IntegerField()
+    submitted_count = serializers.IntegerField(required=False)

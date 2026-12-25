@@ -28,6 +28,7 @@ class MartyrAdmin(admin.ModelAdmin):
         "updated_at",
         "id_image_preview",
         "cover_image_preview",
+        "salavat_count",
     )
 
     list_editable = ("is_published",)

@@ -4,7 +4,7 @@ from rest_framework.request import Request
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
-from .serializers import MartyrListSerializer, MartyrResponseSerializer
+from .serializers import MartyrListSerializer, MartyrResponseSerializer, SalavatSubmitSerializer, SalavatResponseSerializer
 from .models import Martyr, MarriageStatus
 from .paginations import MartyrPagination
 from utils.response_schema import ErrorResponseSerializer, api_key_parameter
@@ -92,4 +92,34 @@ class MartyrListView(APIView):
         paginated_martyrs = paginator.paginate_queryset(martyrs, request)
         
         serializer = MartyrListSerializer(paginated_martyrs, many=True, context={'request': request})
-        return paginator.get_paginated_response(serializer.data)       
+        return paginator.get_paginated_response(serializer.data) 
+    
+    
+class MartyrSalavatAPIView(APIView):
+    
+    @extend_schema(
+        tags=["Martyr"],
+        summary="ثبت تعداد صلوات‌های شهید",
+        request=SalavatSubmitSerializer,
+        responses={
+            200: SalavatResponseSerializer,
+            400: None,
+            404: None,
+        }
+    )
+    def post(self, request, martyr_id):
+        serializer = SalavatSubmitSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        count = serializer.validated_data["count"]
+        martyr = get_object_or_404(Martyr, pk=martyr_id)
+
+        Martyr.objects.filter(pk=martyr.pk).update(salavat_count=F("salavat_count") + count)
+
+        martyr.refresh_from_db(fields=["salavat_count"])
+
+        return Response({
+            "message": "صلوات‌ها با موفقیت ثبت شدند.",
+            "submitted_count": count,
+            "total_count": martyr.salavat_count,
+        }, status=status.HTTP_200_OK)       
