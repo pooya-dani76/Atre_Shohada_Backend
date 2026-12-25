@@ -25,7 +25,6 @@ urlpatterns = [
     path('martyrs/', include('martyr.urls')),
     path('gallery/', include('gallery.urls')),
     path('contact-us/', include('contact_us.urls')),
-    path('slider/', include('slider.urls')),
     path('social/', include('social.urls')),
     path('blogs/', include('blog.urls')),
     path('websites/', include('websites.urls')),

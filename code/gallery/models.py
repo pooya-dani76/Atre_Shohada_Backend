@@ -1,7 +1,6 @@
 from django.db import models
 from martyr.models import Martyr
 from utils.abstracts import Publishable, TimeStamped, Orderable, WebPImageModel
-from django.db.models import Q
 from utils.validators import validate_gallery_file
 
 

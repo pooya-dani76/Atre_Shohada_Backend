@@ -1,5 +1,5 @@
 from drf_spectacular.utils import OpenApiParameter, OpenApiTypes
-from .models import GraduationLevel, DispatchType, MartyrCategory
+from .models import GraduationLevel
 
 
 martyr_list_parameters = [
@@ -11,20 +11,26 @@ martyr_list_parameters = [
         required=False,
     ),
     OpenApiParameter(
-        name="dispatch",
-        type=OpenApiTypes.STR,
+        name="dispatch_type",
+        type=OpenApiTypes.INT,
         location=OpenApiParameter.QUERY,
-        description="Filter by dispatch type",
+        description="Filter by dispatch type ID (see /martyrs/filters/)",
         required=False,
-        enum=DispatchType.values
+    ),
+    OpenApiParameter(
+        name="dispatch",
+        type=OpenApiTypes.INT,
+        location=OpenApiParameter.QUERY,
+        description="Legacy alias for dispatch_type; use dispatch_type instead",
+        required=False,
+        deprecated=True,
     ),
     OpenApiParameter(
         name="category",
-        type=OpenApiTypes.STR,
+        type=OpenApiTypes.INT,
         location=OpenApiParameter.QUERY,
-        description="Filter by martyr category",
+        description="Filter by martyr category ID (see /martyrs/filters/)",
         required=False,
-        enum=MartyrCategory.values
     ),
     OpenApiParameter(
         name="martyrdom",

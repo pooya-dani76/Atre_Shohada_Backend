@@ -17,7 +17,7 @@ def delete_old_images_on_change(sender, instance, **kwargs):
     except Martyr.DoesNotExist:
         return
 
-    for field_name in ["image", "cover_image", "identity_image"]:
+    for field_name in ["cover_image", "identity_image"]:
         old_image = getattr(old_instance, field_name)
         new_image = getattr(instance, field_name)
 
@@ -30,7 +30,7 @@ def delete_martyr_images(sender, instance, **kwargs):
     """
     Delete image files when Martyr instance is deleted.
     """
-    for field_name in ["image", "cover_image", "identity_image"]:
+    for field_name in ["cover_image", "identity_image"]:
         image = getattr(instance, field_name)
 
         if image:

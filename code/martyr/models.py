@@ -8,19 +8,6 @@ from utils.abstracts import Publishable, TimeStamped
 class MarriageStatus(models.TextChoices):
         SINGLE = 'single', 'مجرد'
         MARRIED = 'married', 'متأهل'
-
-class DispatchType(models.TextChoices):
-    SARBAZ = 'sarbaz', 'سرباز'
-    BASIJI = 'basiji', 'بسیجی'
-    PASDAR = 'pasdar', 'پاسدار'
-    KARMAND = 'karmand', 'کارمند'
-    DAAVTALAB = 'davtalab', 'داوطلب'
-    MARDOMI = 'mardomi', 'مردمی'
-    MARZBAN = 'marzban', 'مرزبان'
-    ROUHANI = 'rouhani', 'روحانی'
-    ARTESHI = 'arteshi', 'ارتشی'
-    FADAIAN = 'fadaian', 'فدائیان اسلام'
-    MISSION = 'mission', 'ماموریتی'
     
 class GraduationLevel(models.TextChoices):
     BELOW_DIPLOMA = 'below_diploma', 'زیر دیپلم'
@@ -32,15 +19,40 @@ class GraduationLevel(models.TextChoices):
     POST_DOCTORAL = 'post_doctoral', 'فوق دکترا'
     HOZAVI = 'hozavi', 'حوزوی'
     
+class MartyrDispatchType(TimeStamped, Publishable):
+    '''Model representing the dispatch type of a Martyr.'''
+    
+    name = models.CharField(verbose_name='نوع اعزام', max_length=50, unique=True)
+    description = models.TextField(verbose_name='توضیحات نوع اعزام', null=True, blank=True)
 
-class MartyrCategory(models.TextChoices):
-    RAMADAN = 'ramadan', 'شهید جنگ رمضان',
-    TWELVE_DAYS = 'twelve', 'شهید دوازده روزه'
-    HOLY_DEFENSE = 'holy_defense', 'شهید دفاع مقدس'
-    SECYRITY = 'security', 'شهید امنیت'
-    AUTHORITY = 'authority', 'شهید اقتدار'
+    def __str__(self):
+        '''Return the name of the MartyrDispatchType for display purposes.'''
+        return self.name
+
+    class Meta:
+        verbose_name = 'نوع اعزام شهید'
+        verbose_name_plural = 'انواع اعزام شهید'
+        db_table = "MartyrDispatchType"
+        ordering = ['-created_at']    
     
     
+    
+class MartyrCategory(TimeStamped, Publishable):
+    '''Model representing the category of a Martyr.'''
+    
+    name = models.CharField(verbose_name='نام دسته بندی', max_length=50, unique=True)
+    description = models.TextField(verbose_name='توضیحات دسته بندی', null=True, blank=True)
+
+    def __str__(self):
+        '''Return the name of the MartyrCategory for display purposes.'''
+        return self.name
+
+    class Meta:
+        verbose_name = 'دسته بندی شهید'
+        verbose_name_plural = 'دسته بندی های شهید'
+        db_table = "MartyrCategory"
+        ordering = ['-created_at']
+
 
 
 class Martyr(WebPImageModel, Publishable, TimeStamped):
@@ -54,13 +66,12 @@ class Martyr(WebPImageModel, Publishable, TimeStamped):
     graduation = models.CharField(verbose_name="تحصیلات شهید", choices=GraduationLevel.choices, max_length=20, null=True, blank=True)
     marriage_status = models.CharField(verbose_name="وضعیت تاهل شهید", choices=MarriageStatus.choices, max_length=20, null=True, blank=True)
     children_count = models.PositiveIntegerField(verbose_name="تعداد فرزندان شهید", null=True, blank=True)
-    image = models.ImageField(verbose_name="تصویر شهید", upload_to='martyr_images/', null=True, blank=True)
     cover_image = models.ImageField(verbose_name="تصویر کاوری شهید", upload_to='martyr_cover_images/', null=True, blank=True)
     identity_image = models.ImageField(verbose_name="تصویر شناسنامه شهید", upload_to='martyr_identity_images/', null=True, blank=True)
-    category = models.CharField(verbose_name='دسته بندی', max_length=20, choices=MartyrCategory.choices, null=True, blank=True)
-    
+    category = models.ForeignKey(MartyrCategory, verbose_name='دسته بندی', on_delete=models.SET_NULL, null=True, blank=True)
+
     # Martyr's dispatch information
-    dispatch_type = models.CharField(verbose_name='نوع اعزام', max_length=20, choices=DispatchType.choices, null=True, blank=True)
+    dispatch_type = models.ForeignKey(MartyrDispatchType, verbose_name='نوع اعزام', on_delete=models.SET_NULL, null=True, blank=True)
     dispatch_location = models.CharField(verbose_name='محل اعزام', max_length=150, null=True, blank=True)
     dispatch_year = models.PositiveSmallIntegerField(verbose_name='تاریخ اعزام', null=True, blank=True)
     dispatching_unit = models.CharField(verbose_name='یگان اعزام کننده', max_length=100, null=True, blank=True)

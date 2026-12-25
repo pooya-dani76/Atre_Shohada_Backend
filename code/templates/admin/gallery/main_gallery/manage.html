@@ -1,112 +1,278 @@
 {% extends "admin/base_site.html" %}
 
+{% block content_title %}{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        .gallery-container {
+            max-width: 1100px;
+            margin: 24px auto;
+        }
+
+        .gallery-header { margin-bottom: 24px; }
+        .gallery-header h1 { margin-bottom: 8px; }
+        .gallery-muted { color: var(--body-quiet-color); }
+
+        .gallery-card {
+            background: var(--body-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 22px;
+            margin-bottom: 24px;
+        }
+
+        .gallery-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .gallery-stat {
+            background: var(--darkened-bg);
+            padding: 16px;
+            border-radius: 7px;
+            text-align: center;
+        }
+
+        .gallery-stat strong {
+            display: block;
+            font-size: 23px;
+            margin-top: 6px;
+        }
+
+        .gallery-form-row { margin-bottom: 20px; }
+        .gallery-form-row label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .gallery-form-row input,
+        .gallery-form-row select { max-width: 100%; }
+        .gallery-help {
+            color: var(--body-quiet-color);
+            font-size: 12px;
+        }
+
+        .gallery-section {
+            margin-bottom: 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .gallery-section summary {
+            cursor: pointer;
+            padding: 16px;
+            font-weight: 700;
+            background: var(--darkened-bg);
+        }
+
+        .gallery-section-content { padding: 18px; }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .gallery-item {
+            min-width: 0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            background: var(--body-bg);
+        }
+
+        .gallery-item img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            border-radius: 5px;
+            background: var(--darkened-bg);
+        }
+
+        .gallery-item video,
+        .gallery-item audio {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .gallery-item-title {
+            display: block;
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .gallery-item-description {
+            font-size: 12px;
+            color: var(--body-quiet-color);
+            overflow-wrap: anywhere;
+        }
+
+        .gallery-item-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+
+        .gallery-status {
+            padding: 4px 8px;
+            border-radius: 20px;
+            background: var(--darkened-bg);
+        }
+
+        .gallery-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .gallery-actions a,
+        .gallery-actions button {
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .gallery-delete-button {
+            background: var(--delete-button-bg);
+            color: var(--button-fg);
+            border: 0;
+            border-radius: 4px;
+            padding: 7px 10px;
+        }
+
+        .gallery-empty {
+            padding: 20px;
+            text-align: center;
+            color: var(--body-quiet-color);
+            background: var(--darkened-bg);
+            border-radius: 6px;
+        }
+
+        .gallery-bulk-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--darkened-bg);
+        }
+
+        .gallery-select-all,
+        .gallery-item-select {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .gallery-item-select {
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .gallery-bulk-delete-button {
+            background: var(--delete-button-bg);
+            color: var(--button-fg);
+            border: 0;
+            border-radius: 4px;
+            padding: 9px 14px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .gallery-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .gallery-card { padding: 14px; }
+        }
+    </style>
+{% endblock %}
+
 {% block content %}
-<div id="content-main" style="max-width:1100px; margin:24px auto;">
-
-    <h1>{{ title }}</h1>
-
-    <p>مدیریت رسانه‌های عمومی سایت؛ مستقل از نگارخانه شهدا.</p>
-
-    <div style="display:flex; gap:12px; flex-wrap:wrap; margin:20px 0;">
-        <div class="module" style="padding:16px; flex:1;">
-            کل رسانه‌ها: <strong>{{ media_count }}</strong>
+<div id="content-main">
+    <div class="gallery-container">
+        <div class="gallery-header">
+            <h1>{{ title }}</h1>
+            <p class="gallery-muted">مدیریت رسانه‌های عمومی سایت؛ مستقل از نگارخانه شهدا.</p>
         </div>
-        <div class="module" style="padding:16px; flex:1;">
-            تصاویر: <strong>{{ image_count }}</strong>
+
+        <div class="gallery-stats">
+            <div class="gallery-stat">کل رسانه‌ها<strong>{{ media_count }}</strong></div>
+            <div class="gallery-stat">تصاویر<strong>{{ image_count }}</strong></div>
+            <div class="gallery-stat">ویدیوها<strong>{{ video_count }}</strong></div>
+            <div class="gallery-stat">صوت‌ها<strong>{{ audio_count }}</strong></div>
         </div>
-        <div class="module" style="padding:16px; flex:1;">
-            ویدیوها: <strong>{{ video_count }}</strong>
-        </div>
-        <div class="module" style="padding:16px; flex:1;">
-            صوت‌ها: <strong>{{ audio_count }}</strong>
-        </div>
-    </div>
 
-    {% if has_add_media_permission %}
-    <div class="module" style="padding:20px; margin-bottom:24px;">
-        <h2>بارگذاری رسانه جدید</h2>
+        {% if has_add_media_permission %}
+            <div class="gallery-card">
+                <h2>بارگذاری رسانه جدید</h2>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
 
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
+                    <div class="gallery-form-row">
+                        {{ form.media_type.errors }}
+                        {{ form.media_type.label_tag }}
+                        {{ form.media_type }}
+                    </div>
 
-            {{ form.non_field_errors }}
+                    <div class="gallery-form-row">
+                        {{ form.files.errors }}
+                        {{ form.files.label_tag }}
+                        {{ form.files }}
+                        <p class="gallery-help">امکان انتخاب چند فایل به‌صورت هم‌زمان وجود دارد.</p>
+                    </div>
 
-            <div class="form-row">
-                {{ form.media_type.errors }}
-                {{ form.media_type.label_tag }}
-                {{ form.media_type }}
+                    <div class="submit-row">
+                        <input type="submit" class="default" value="بارگذاری فایل‌ها">
+                    </div>
+                </form>
             </div>
+        {% endif %}
 
-            <div class="form-row">
-                {{ form.files.errors }}
-                {{ form.files.label_tag }}
-                {{ form.files }}
-                <p class="help">امکان انتخاب چند فایل به‌صورت هم‌زمان وجود دارد.</p>
+        {% if has_delete_media_permission %}
+            <div class="gallery-bulk-toolbar">
+                <label class="gallery-select-all">
+                    <input type="checkbox" id="select-all-main-gallery-media">
+                    انتخاب همه رسانه‌ها
+                </label>
+
+                <form
+                    id="bulk-delete-main-gallery-form"
+                    method="post"
+                    action="{% url 'admin:gallery_main_manage' %}"
+                    onsubmit="return confirm('آیا از حذف تمام رسانه‌های انتخاب‌شده مطمئن هستید؟');"
+                >
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="bulk_delete">
+                    <button type="submit" class="gallery-bulk-delete-button">
+                        حذف فایل‌های انتخاب‌شده
+                    </button>
+                </form>
             </div>
+        {% endif %}
 
-            <div class="submit-row">
-                <input type="submit" class="default" value="بارگذاری فایل‌ها">
-            </div>
-        </form>
+        {% include "admin/gallery/main_gallery/_media_section.html" with heading="تصاویر" items=images media_kind="image" %}
+        {% include "admin/gallery/main_gallery/_media_section.html" with heading="ویدیوها" items=videos media_kind="video" %}
+        {% include "admin/gallery/main_gallery/_media_section.html" with heading="فایل‌های صوتی" items=audios media_kind="audio" %}
     </div>
-    {% endif %}
-
-    {% if has_delete_media_permission %}
-    <div class="module" style="padding:16px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-            <input
-                type="checkbox"
-                id="select-all-main-gallery-media"
-            >
-            انتخاب همه رسانه‌ها
-        </label>
-
-        <form
-            id="bulk-delete-main-gallery-form"
-            method="post"
-            action="{% url 'admin:gallery_main_manage' %}"
-            onsubmit="return confirm('آیا از حذف تمام رسانه‌های انتخاب‌شده مطمئن هستید؟');"
-        >
-            {% csrf_token %}
-
-            <input
-                type="hidden"
-                name="action"
-                value="bulk_delete"
-            >
-
-            <button
-                type="submit"
-                class="deletelink"
-                style="border:0; cursor:pointer;"
-            >
-                حذف فایل‌های انتخاب‌شده
-            </button>
-        </form>
-
-    </div>
-    {% endif %}
-
-    {% include "admin/gallery/main_gallery/_media_section.html" with heading="تصاویر" items=images media_kind="image" %}
-    {% include "admin/gallery/main_gallery/_media_section.html" with heading="ویدیوها" items=videos media_kind="video" %}
-    {% include "admin/gallery/main_gallery/_media_section.html" with heading="فایل‌های صوتی" items=audios media_kind="audio" %}
-
 </div>
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const selectAll = document.getElementById(
-            "select-all-main-gallery-media"
-        );
+        const selectAll = document.getElementById("select-all-main-gallery-media");
+        const checkboxes = document.querySelectorAll(".main-gallery-media-checkbox");
 
-        const checkboxes = document.querySelectorAll(
-            ".main-gallery-media-checkbox"
-        );
-
-        if (!selectAll) {
-            return;
-        }
+        if (!selectAll) return;
 
         selectAll.addEventListener("change", function () {
             checkboxes.forEach(function (checkbox) {
@@ -116,22 +282,14 @@
 
         checkboxes.forEach(function (checkbox) {
             checkbox.addEventListener("change", function () {
-                selectAll.checked = Array.from(checkboxes).every(
-                    item => item.checked
-                );
+                selectAll.checked = Array.from(checkboxes).every(item => item.checked);
             });
         });
 
-        const bulkForm = document.getElementById(
-            "bulk-delete-main-gallery-form"
-        );
-
+        const bulkForm = document.getElementById("bulk-delete-main-gallery-form");
         if (bulkForm) {
             bulkForm.addEventListener("submit", function (event) {
-                const selectedCount = Array.from(checkboxes).filter(
-                    checkbox => checkbox.checked
-                ).length;
-
+                const selectedCount = Array.from(checkboxes).filter(item => item.checked).length;
                 if (selectedCount === 0) {
                     event.preventDefault();
                     alert("لطفاً حداقل یک فایل را برای حذف انتخاب کنید.");

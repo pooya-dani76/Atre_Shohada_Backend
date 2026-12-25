@@ -43,11 +43,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Jalali support must be loaded before project apps.
+    'django_jalali',
     # internal
     'martyr',
     'gallery',
     'contact_us',
-    'slider',
     'social',
     'blog',
     'core.apps.CoreConfig',
@@ -57,7 +58,6 @@ INSTALLED_APPS = [
     'corsheaders',
     'drf_spectacular',
     'rest_framework_api_key',
-    "django_jalali",
     'django_ckeditor_5',
 ]
 
@@ -158,10 +158,11 @@ JALALI_SETTINGS = {
         "admin/jquery.ui.datepicker.jalali/scripts/jquery-1.10.2.min.js",
         "admin/jquery.ui.datepicker.jalali/scripts/jquery.ui.core.js",
         "admin/jquery.ui.datepicker.jalali/scripts/jquery.ui.datepicker-cc.js",
+        # Required calendar conversion algorithms used by JalaliDate.
         "admin/jquery.ui.datepicker.jalali/scripts/calendar.all.js",
         "admin/jquery.ui.datepicker.jalali/scripts/calendar.js",
         "admin/jquery.ui.datepicker.jalali/scripts/jquery.ui.datepicker-cc-fa.js",
-        "admin/jalali-custom-datepicker.js", 
+        "admin/main.js",
     ],
     # CSS static files for the admin Jalali date widget
     "ADMIN_CSS_STATIC_FILES": {

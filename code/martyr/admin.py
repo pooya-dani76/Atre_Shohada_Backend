@@ -1,4 +1,7 @@
 from django.contrib import admin, messages
+
+# Registers the Jalali date widget for Django admin forms.
+import django_jalali.admin as jadmin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Max
@@ -6,10 +9,25 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils.html import format_html
 
-from .models import Martyr
+from .models import Martyr, MartyrDispatchType, MartyrCategory
 from gallery.models import Gallery, GalleryMedia
 from .forms import GalleryBulkUploadForm, GalleryMediaAdminForm
 
+
+@admin.register(MartyrDispatchType)
+class MartyrDispatchTypeAdmin(admin.ModelAdmin):
+    list_display = ("name", "description", "is_published")
+    search_fields = ("name",)
+    ordering = ("-created_at",)
+    list_editable = ("is_published", )
+    
+
+@admin.register(MartyrCategory)
+class MartyrCategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "description", "is_published")
+    search_fields = ("name",)
+    ordering = ("-created_at",)
+    list_editable = ("is_published", )    
 
 @admin.register(Martyr)
 class MartyrAdmin(admin.ModelAdmin):
@@ -18,6 +36,8 @@ class MartyrAdmin(admin.ModelAdmin):
 
     list_display = (
         "full_name",
+        "category",
+        "dispatch_type",
         "is_published",
     )
 
@@ -31,7 +51,7 @@ class MartyrAdmin(admin.ModelAdmin):
         "salavat_count",
     )
 
-    list_editable = ("is_published",)
+    list_editable = ("is_published", "category", "dispatch_type",)
 
     change_form_template = "admin/martyr/martyr/change_form.html"
 

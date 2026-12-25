@@ -6,12 +6,12 @@ from utils.services import make_rtl
 
 
 class Blog(Publishable, TimeStamped, WebPImageModel):
-    title = models.CharField("Title", max_length=100)
+    title = models.CharField(verbose_name="عنوان", max_length=100)
     slug = models.SlugField(verbose_name="slug", unique=True)
-    summary = models.TextField("Summary", null=True, blank=True)
-    content = CKEditor5Field(verbose_name="Content") 
-    image = models.ImageField(verbose_name="Blog image", upload_to="blog_images", null=True, blank=True)
-    image_alt = models.CharField(verbose_name="Image Alt", max_length=50, null=True, blank=True)
+    summary = models.TextField(verbose_name="خلاصه", null=True, blank=True)
+    content = CKEditor5Field(verbose_name="محتوا") 
+    image = models.ImageField(verbose_name="تصویر بلاگ", upload_to="blog_images", null=True, blank=True)
+    image_alt = models.CharField(verbose_name="متن جایگزین تصویر", max_length=50, null=True, blank=True)
     meta_title = models.CharField(verbose_name="Meta Title", max_length=50, null=True, blank=True)
     meta_description = models.CharField(verbose_name="Meta Description", max_length=200, null=True, blank=True)
 
@@ -36,7 +36,7 @@ class Blog(Publishable, TimeStamped, WebPImageModel):
                 counter += 1
             self.slug = slug
         super().save(*args, **kwargs)  
-      
+
 
     def clean(self):
         return super().clean()    

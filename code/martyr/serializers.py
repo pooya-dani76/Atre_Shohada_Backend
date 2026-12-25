@@ -1,4 +1,4 @@
-from .models import Martyr
+from .models import Martyr, MartyrCategory, MartyrDispatchType
 from utils.response_schema import BaseSafeImageSerializer, BaseResponseSerializer
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
@@ -24,6 +24,28 @@ class MartyrListSerializer(BaseSafeImageSerializer):
         fields = ['id', 'first_name', 'last_name', 'cover_image']  
         
         
+class MartyrCategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MartyrCategory
+        fields = ["id", "name", "description"]
+
+
+class MartyrDispatchTypeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MartyrDispatchType
+        fields = ["id", "name", "description"]
+
+
+class MartyrFiltersDataSerializer(serializers.Serializer):
+    categories = MartyrCategorySerializer(many=True)
+    dispatch_types = MartyrDispatchTypeSerializer(many=True)
+
+
+class MartyrFiltersResponseSerializer(serializers.Serializer):
+    message = serializers.CharField()
+    data = MartyrFiltersDataSerializer()
+
+
 class MartyrResponseSerializer(BaseResponseSerializer):
     data = MartyrSerializer() 
     

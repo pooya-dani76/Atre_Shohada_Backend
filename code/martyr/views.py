@@ -4,8 +4,16 @@ from rest_framework.request import Request
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
-from .serializers import MartyrListSerializer, MartyrResponseSerializer, SalavatSubmitSerializer, SalavatResponseSerializer
-from .models import Martyr, MarriageStatus
+from .serializers import (
+    MartyrListSerializer,
+    MartyrResponseSerializer,
+    MartyrFiltersResponseSerializer,
+    MartyrCategorySerializer,
+    MartyrDispatchTypeSerializer,
+    SalavatSubmitSerializer,
+    SalavatResponseSerializer,
+)
+from .models import Martyr, MartyrCategory, MartyrDispatchType, MarriageStatus
 from .paginations import MartyrPagination
 from utils.response_schema import ErrorResponseSerializer, api_key_parameter
 from django.db.models import Q, F, Value
@@ -46,21 +54,43 @@ class MartyrListView(APIView):
         tags=["Martyr"]
     )
     def get(self, request: Request):
-        name = request.query_params.get('name', None)
-        dispatch = request.query_params.get('dispatch', None)
-        martyrdom = request.query_params.get('martyrdom', None)
-        graduation = request.query_params.get('graduation', None)
-        married = request.query_params.get('married', None)
-        category = request.query_params.get('category', None)
-        
+        name = request.query_params.get('name')
+        dispatch_type = (
+            request.query_params.get('dispatch_type')
+            or request.query_params.get('dispatch')
+        )
+        martyrdom = request.query_params.get('martyrdom')
+        graduation = request.query_params.get('graduation')
+        married = request.query_params.get('married')
+        category = request.query_params.get('category')
+
+        # Foreign-key filters use the integer IDs returned by /martyrs/filters/.
+        try:
+            category_id = int(category) if category not in (None, '') else None
+            dispatch_type_id = int(dispatch_type) if dispatch_type not in (None, '') else None
+            if category_id is not None and category_id < 1:
+                raise ValueError
+            if dispatch_type_id is not None and dispatch_type_id < 1:
+                raise ValueError
+        except (TypeError, ValueError):
+            return Response(
+                {
+                    "message": "پارامترهای category و dispatch_type باید شناسه عددی معتبر باشند.",
+                    "data": None,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         if married is not None:
             if married.lower() == 'true':
                 married = True
             elif married.lower() == 'false':
                 married = False
             else:
-                married = None    
+                married = None
+
         martyrs = Martyr.objects.filter(is_published=True)
+
         if name:
             name = normalize_martyr_search(name)
             martyrs = martyrs.annotate(
@@ -75,24 +105,53 @@ class MartyrListView(APIView):
                 martyrs = martyrs.filter(marriage_status=MarriageStatus.MARRIED)
             else:
                 martyrs = martyrs.filter(marriage_status=MarriageStatus.SINGLE)
-            
-        if dispatch:
-            martyrs = martyrs.filter(dispatch_type=dispatch)
-            
+
+        if dispatch_type_id is not None:
+            martyrs = martyrs.filter(dispatch_type_id=dispatch_type_id)
+
         if martyrdom:
             martyrs = martyrs.filter(martyrdom_location__icontains=martyrdom)
-            
+
         if graduation:
             martyrs = martyrs.filter(graduation=graduation)
-        
-        if category:
-            martyrs = martyrs.filter(category=category)
-            
+
+        if category_id is not None:
+            martyrs = martyrs.filter(category_id=category_id)
+
         paginator = MartyrPagination()
         paginated_martyrs = paginator.paginate_queryset(martyrs, request)
-        
-        serializer = MartyrListSerializer(paginated_martyrs, many=True, context={'request': request})
-        return paginator.get_paginated_response(serializer.data) 
+
+        serializer = MartyrListSerializer(
+            paginated_martyrs,
+            many=True,
+            context={'request': request},
+        )
+        return paginator.get_paginated_response(serializer.data)
+
+
+class MartyrFiltersView(APIView):
+    @extend_schema(
+        summary="دریافت دسته‌بندی‌ها و انواع اعزام شهدا",
+        description="فهرست دسته‌بندی‌های شهدا و نوع اعزام‌های تعریف‌شده را برای ساخت فیلترهای فرانت‌اند برمی‌گرداند.",
+        responses={200: MartyrFiltersResponseSerializer},
+        parameters=[api_key_parameter],
+        tags=["Martyr"],
+    )
+    def get(self, request: Request):
+        categories = MartyrCategory.objects.filter(is_published=True)
+        dispatch_types = MartyrDispatchType.objects.filter(is_published=True)
+
+        return Response(
+            {
+                "message": "دسته‌بندی‌ها و انواع اعزام با موفقیت دریافت شدند.",
+                "data": {
+                    "categories": MartyrCategorySerializer(categories, many=True).data,
+                    "dispatch_types": MartyrDispatchTypeSerializer(dispatch_types, many=True).data,
+                },
+            },
+            status=status.HTTP_200_OK,
+        )
+
     
     
 class MartyrSalavatAPIView(APIView):
