@@ -93,6 +93,7 @@ class Martyr(WebPImageModel, Publishable, TimeStamped):
     narrative = models.TextField(verbose_name="روایت نامه", null=True, blank=True)
     
     salavat_count = models.PositiveIntegerField(verbose_name="تعداد صلوات", default=0)
+    special_martyr = models.BooleanField(verbose_name="شهید ویژه", default=False)
 
     def __str__(self):
         '''Return the name of the Martyr for display purposes.'''

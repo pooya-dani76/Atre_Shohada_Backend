@@ -6,13 +6,16 @@ from .models import ContactUs
 class ContactUsAdmin(admin.ModelAdmin):
     list_display = [
         "name",
-        "email",
-        "subject",
         "seen"
     ]
     list_filter = ['seen']
     ordering = ['-created_at']
-    readonly_fields = ("name", "email", "subject", "message", "seen", "created_at", "updated_at")
+    readonly_fields = ("name", "email", "phone", "message", "seen", "created_at", "updated_at")
+
+    class Media:
+        # When the admin changelist is restored from the browser back-forward
+        # cache, refresh it so the updated `seen` value is shown immediately.
+        js = ("contact_us/admin/refresh_seen_status.js",)
 
     def has_add_permission(self, request):
         return False

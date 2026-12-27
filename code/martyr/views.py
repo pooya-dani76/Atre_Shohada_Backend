@@ -42,6 +42,32 @@ class MartyrView(APIView):
         return Response(response_serializer.data, status=status.HTTP_200_OK)
     
     
+class SpecialMartyrsListView(APIView): 
+    
+    @extend_schema(
+        summary="Retrieve List of Special Martyrs",
+        description="This endpoint retrieves a list of all Special Martyrs",
+        responses={
+            403: ErrorResponseSerializer,
+            200: MartyrPagination.get_paginated_response_serializer(serializer=MartyrListSerializer),
+        },
+        parameters=martyr_list_parameters + [api_key_parameter],
+        tags=["Martyr"]
+    )
+    def get(self, request: Request):
+        martyrs = Martyr.objects.filter(is_published=True, special_martyr=True)
+
+        paginator = MartyrPagination()
+        paginated_martyrs = paginator.paginate_queryset(martyrs, request)
+
+        serializer = MartyrListSerializer(
+            paginated_martyrs,
+            many=True,
+            context={'request': request},
+        )
+        return paginator.get_paginated_response(serializer.data)   
+    
+    
 class MartyrListView(APIView):
     @extend_schema(
         summary="Retrieve List of Martyrs",
@@ -89,7 +115,7 @@ class MartyrListView(APIView):
             else:
                 married = None
 
-        martyrs = Martyr.objects.filter(is_published=True)
+        martyrs = Martyr.objects.filter(is_published=True, special_martyr=False)
 
         if name:
             name = normalize_martyr_search(name)

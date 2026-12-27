@@ -5,8 +5,7 @@ from .models import ContactUs
 class ContactUsSerializer(ModelSerializer):
     class Meta:
         model = ContactUs
-        fields = ['id', 'name', 'email', 'subject', 'message', 'seen', 'created_at']
-        read_only_fields = ['id', 'created_at', 'seen']
+        fields = ['name', 'phone', 'email', 'message']
         
 
 class ContactUsResponseSerializer(BaseResponseSerializer):
